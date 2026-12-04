@@ -4,12 +4,15 @@
 
 ## 대시보드
 
-지표별 막대그래프와 국가별 관측값·관측 시기, OECD 평균과의 차이를 비교할 수 있습니다.
+[공개 대시보드](https://hsc-class01.github.io/LYA_Comparative-Analysis-of-Nursing-Workforce-and-Healthcare-Resources-by-Country-/)에서 두 가지 보기를 선택할 수 있습니다.
 
-- [대시보드 소스](index.html)
-- [시각화 보고서](reports/healthcare_resources_visual_report.md)
+- **그래프·표**에서 네 지표의 국가별 관측값과 관측 시기, OECD 평균과의 차이를 확인할 수 있습니다.
+- **[지도](https://hsc-class01.github.io/LYA_Comparative-Analysis-of-Nursing-Workforce-and-Healthcare-Resources-by-Country-/#map)**에서 동아시아와 유럽의 비교 대상 국가를 같은 색상 척도로 볼 수 있습니다. 국가를 선택하면 관측 시기와 OECD 평균과의 차이가 표시됩니다.
 
-GitHub Pages 게시 소스는 `main` 브랜치의 `/(root)`입니다. 로컬에서는 저장소 루트에서 `python -m http.server 8000`을 실행한 뒤 `http://localhost:8000/`에서 대시보드를 열 수 있습니다.
+- [대시보드 소스](index.html) · [시각화 보고서](reports/healthcare_resources_visual_report.md)
+- [지도 경계 데이터](data/map_boundaries.json) · [Natural Earth Admin 0 Countries 1:50m](https://www.naturalearthdata.com/downloads/50m-cultural-vectors/)
+
+로컬에서는 저장소 루트에서 `python -m http.server 8000`을 실행한 뒤 `http://localhost:8000/`에서 대시보드를 열 수 있습니다.
 
 ## 1. 연구 목적과 범위
 

@@ -19,6 +19,11 @@ const status = document.getElementById("load-status");
 const retry = document.getElementById("retry");
 const tableButtons = [...document.querySelectorAll("[data-mode]")];
 const chartTemplate = document.getElementById("chart-template");
+const viewTabs = [...document.querySelectorAll("[role=tab]")];
+const mapStatus = document.getElementById("map-status");
+const mapRetry = document.getElementById("map-retry");
+let mapController;
+let mapLoading = false;
 
 function make(tag, className = "", text) {
   const node = document.createElement(tag);
@@ -86,6 +91,14 @@ function readData(csv) {
 
 function formatValue(value) {
   return value === null ? "—" : valueFormat.format(value);
+}
+
+function differenceFromAverage(value, average) {
+  return value === null || average === null ? null : Math.round((value - average) * 10) / 10;
+}
+
+function formatGap(value) {
+  return value === null ? "—" : gapFormat.format(value);
 }
 
 function formatPeriod(period) {
@@ -179,8 +192,8 @@ function buildTableRow(row, showDifference) {
     const { value, period } = row.observations[metric.id];
     if (showDifference) {
       const reference = state.average.observations[metric.id].value;
-      const difference = value === null || reference === null ? null : Math.round((value - reference) * 10) / 10;
-      cell.textContent = difference === null ? "—" : gapFormat.format(difference);
+      const difference = differenceFromAverage(value, reference);
+      cell.textContent = formatGap(difference);
       if (difference > 0) cell.classList.add("gap-positive");
       if (difference < 0) cell.classList.add("gap-negative");
     } else {
@@ -225,6 +238,72 @@ function render() {
   renderTable();
 }
 
+function setFocus(code) {
+  state.focus = code;
+  countrySelect.value = code;
+  render();
+  mapController?.setFocus(code);
+}
+
+async function loadMap() {
+  if (mapController || mapLoading) return;
+  mapLoading = true;
+  mapStatus.hidden = false;
+  mapStatus.textContent = "지도를 불러오는 중입니다.";
+  mapRetry.hidden = true;
+  try {
+    const [{ mountMap }, response] = await Promise.all([
+      import("./dashboard-map.js"),
+      fetch("data/map_boundaries.json"),
+    ]);
+    if (!response.ok) throw new Error("Map request failed (" + response.status + ")");
+    const controller = mountMap({
+      model: await response.json(),
+      rows: state.rows,
+      average: state.average,
+      metrics,
+      axisScale,
+      format: { value: formatValue, period: formatPeriod, tick: (value) => tickFormat.format(value), difference: differenceFromAverage, gap: formatGap },
+      onSelectCountry: setFocus,
+    });
+    controller.setFocus(state.focus);
+    mapController = controller;
+    document.getElementById("map-content").hidden = false;
+    document.getElementById("map-filter").hidden = false;
+    mapStatus.hidden = true;
+  } catch (error) {
+    console.error(error);
+    mapStatus.textContent = "지도를 불러오지 못했습니다.";
+    mapRetry.hidden = false;
+  } finally {
+    mapLoading = false;
+  }
+}
+
+function showView(id) {
+  for (const tab of viewTabs) {
+    const active = tab.id === id;
+    tab.setAttribute("aria-selected", String(active));
+    tab.tabIndex = active ? 0 : -1;
+    document.getElementById(tab.getAttribute("aria-controls")).hidden = !active;
+  }
+  if (id === "map" && state.rows.length) loadMap();
+}
+
+function selectTab(tab) {
+  showView(tab.id);
+  window.history.replaceState(null, "", "#" + tab.id);
+}
+
+function syncViewFromHash() {
+  if (document.getElementById("dashboard").hidden) return;
+  const anchor = window.location.hash.slice(1);
+  if (anchor === "map") showView("map");
+  else if (["overview", "comparison", "data"].includes(anchor)) showView("overview");
+  else return;
+  document.getElementById(anchor).scrollIntoView();
+}
+
 async function loadDashboard() {
   status.hidden = false;
   status.textContent = "비교 데이터를 불러오는 중입니다.";
@@ -246,6 +325,7 @@ async function loadDashboard() {
     render();
     document.getElementById("dashboard").hidden = false;
     status.hidden = true;
+    syncViewFromHash();
   } catch (error) {
     console.error(error);
     status.replaceChildren("비교 데이터를 불러오지 못했습니다. ", make("a", "", "원자료 CSV"));
@@ -256,15 +336,26 @@ async function loadDashboard() {
   }
 }
 
-countrySelect.addEventListener("change", () => {
-  state.focus = countrySelect.value;
-  render();
-});
+countrySelect.addEventListener("change", () => setFocus(countrySelect.value));
 for (const button of tableButtons) {
   button.addEventListener("click", () => {
     state.mode = button.dataset.mode;
     renderTable();
   });
 }
+for (const [index, tab] of viewTabs.entries()) {
+  tab.addEventListener("click", () => selectTab(tab));
+  tab.addEventListener("keydown", (event) => {
+    const last = viewTabs.length - 1;
+    const destinations = { ArrowRight: (index + 1) % viewTabs.length, ArrowLeft: (index + last) % viewTabs.length, Home: 0, End: last };
+    if (!Object.hasOwn(destinations, event.key)) return;
+    event.preventDefault();
+    const next = viewTabs[destinations[event.key]];
+    selectTab(next);
+    next.focus();
+  });
+}
+window.addEventListener("hashchange", syncViewFromHash);
 retry.addEventListener("click", loadDashboard);
+mapRetry.addEventListener("click", loadMap);
 loadDashboard();

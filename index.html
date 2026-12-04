@@ -42,39 +42,81 @@
     <noscript><p>그래프와 표를 보려면 JavaScript를 켜 주세요. <a href="data/oecd_health_resources.csv" download>원자료 CSV</a></p></noscript>
 
     <div id="dashboard" hidden>
-      <section id="comparison" class="section" aria-labelledby="comparison-title">
+      <div class="dashboard-tabs" role="tablist" aria-label="대시보드 보기">
+        <button type="button" id="overview" role="tab" aria-selected="true" aria-controls="overview-panel">그래프·표</button>
+        <button type="button" id="map" role="tab" aria-selected="false" aria-controls="map-panel" tabindex="-1">지도</button>
+      </div>
+      <div id="overview-panel" role="tabpanel" aria-labelledby="overview" tabindex="0">
+        <section id="comparison" class="section" aria-labelledby="comparison-title">
+          <div class="section-heading">
+            <div>
+              <h2 id="comparison-title">지표별 국가 비교</h2>
+              <p>막대는 관측값, 점선은 지표별 OECD 평균입니다.</p>
+            </div>
+            <label class="focus-control" for="focus-country">
+              강조 국가
+              <select id="focus-country"></select>
+            </label>
+          </div>
+          <div id="charts" class="chart-grid"></div>
+        </section>
+
+        <section id="data" class="section" aria-labelledby="data-title">
+          <div class="section-heading">
+            <div><h2 id="data-title">국가별 데이터</h2></div>
+            <a class="secondary-button" href="data/oecd_health_resources.csv" download>CSV 다운로드</a>
+          </div>
+          <div class="table-card">
+            <div class="table-toolbar">
+              <div class="view-control" role="group" aria-label="표에 표시할 값">
+                <button type="button" data-mode="values" aria-pressed="true">관측값과 시기</button>
+                <button type="button" data-mode="difference" aria-pressed="false">OECD 평균과의 차이</button>
+              </div>
+              <p id="table-note" aria-live="polite"></p>
+            </div>
+            <div class="table-scroll" role="region" aria-label="국가별 비교표" tabindex="0">
+              <table aria-describedby="table-note">
+                <caption id="table-caption" class="sr-only"></caption>
+                <thead id="table-head"></thead>
+                <tbody id="table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section id="map-panel" class="section" role="tabpanel" aria-labelledby="map" tabindex="0" hidden>
         <div class="section-heading">
           <div>
-            <h2 id="comparison-title">지표별 국가 비교</h2>
-            <p>막대는 관측값, 점선은 지표별 OECD 평균입니다.</p>
+            <h2>지도로 보는 의료자원</h2>
+            <p>색이 진할수록 값이 큽니다. 국가를 선택하면 관측 시기와 OECD 평균과의 차이를 볼 수 있습니다.</p>
           </div>
-          <label class="focus-control" for="focus-country">
-            강조 국가
-            <select id="focus-country"></select>
+          <label id="map-filter" class="focus-control" for="map-metric" hidden>
+            지도 지표
+            <select id="map-metric"></select>
           </label>
         </div>
-        <div id="charts" class="chart-grid"></div>
-      </section>
-
-      <section id="data" class="section" aria-labelledby="data-title">
-        <div class="section-heading">
-          <div><h2 id="data-title">국가별 데이터</h2></div>
-          <a class="secondary-button" href="data/oecd_health_resources.csv" download>CSV 다운로드</a>
-        </div>
-        <div class="table-card">
-          <div class="table-toolbar">
-            <div class="view-control" role="group" aria-label="표에 표시할 값">
-              <button type="button" data-mode="values" aria-pressed="true">관측값과 시기</button>
-              <button type="button" data-mode="difference" aria-pressed="false">OECD 평균과의 차이</button>
+        <p id="map-status" class="load-status" role="status">지도를 불러오는 중입니다.</p>
+        <button id="map-retry" class="secondary-button" type="button" hidden>지도 다시 불러오기</button>
+        <div id="map-content" hidden>
+          <div class="map-key">
+            <span id="map-unit"></span>
+            <div class="map-key-scale">
+              <span>0</span><span class="map-gradient" aria-hidden="true"></span><span id="map-limit"></span>
             </div>
-            <p id="table-note" aria-live="polite"></p>
+            <span class="map-key-other">비교 대상 외</span>
           </div>
-          <div class="table-scroll" role="region" aria-label="국가별 비교표" tabindex="0">
-            <table aria-describedby="table-note">
-              <caption id="table-caption" class="sr-only"></caption>
-              <thead id="table-head"></thead>
-              <tbody id="table-body"></tbody>
-            </table>
+          <div id="map-regions" class="map-regions"></div>
+          <div class="map-detail" aria-live="polite" aria-atomic="true">
+            <div>
+              <h3 id="map-country"></h3>
+              <p id="map-period"></p>
+            </div>
+            <dl>
+              <div><dt>관측값</dt><dd id="map-value"></dd></div>
+              <div><dt>OECD 평균</dt><dd id="map-average"></dd></div>
+              <div><dt>평균과의 차이</dt><dd id="map-gap"></dd></div>
+            </dl>
           </div>
         </div>
       </section>
@@ -91,6 +133,7 @@
           <li><a href="https://stat.link/rqt74h">의사 진료</a></li>
         </ul>
         <p><a href="https://github.com/HSC-Class01/LYA_Comparative-Analysis-of-Nursing-Workforce-and-Healthcare-Resources-by-Country-/blob/main/reports/healthcare_resources_visual_report.md">이윤아의 비교 분석 보고서</a></p>
+        <p>지도 경계 · <a href="https://www.naturalearthdata.com/downloads/50m-cultural-vectors/">Natural Earth 1:50m</a></p>
       </div>
       <div class="reading-notes">
         <h2>자료를 읽을 때</h2>
