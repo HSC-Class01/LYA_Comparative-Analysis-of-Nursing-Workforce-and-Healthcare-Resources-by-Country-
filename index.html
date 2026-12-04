@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="한국·일본·독일의 간호사, 의사, 병상, 의사 진료 이용을 OECD 평균과 비교합니다.">
+  <meta name="theme-color" content="#f4f7f8">
+  <title>국가별 간호인력과 의료자원 | 비교 대시보드</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <script src="dashboard.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#main"><span class="brand-mark" aria-hidden="true"></span> 의료자원 비교</a>
+      <nav aria-label="대시보드 메뉴">
+        <a href="#comparison">지표 비교</a>
+        <a href="#data">데이터 표</a>
+        <a href="#sources">출처</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-intro">
+        <p class="report-label">OECD Health at a Glance 2025</p>
+        <h1 id="page-title">국가별 간호인력과<br>의료자원</h1>
+        <p class="hero-description">한국·일본·독일의 의료인력, 병상, 의사 진료 이용을 OECD 평균과 비교합니다.</p>
+        <p class="hero-period">관측 기준 · 2023년 또는 가까운 관측연도</p>
+      </div>
+      <aside id="spotlight" class="spotlight" aria-labelledby="spotlight-title" hidden>
+        <h2 id="spotlight-title">한국과 OECD 평균</h2>
+        <p>인구 1,000명당</p>
+        <dl id="spotlight-metrics"></dl>
+      </aside>
+    </section>
+
+    <p id="load-status" class="load-status" role="status">비교 데이터를 불러오는 중입니다.</p>
+    <button id="retry" class="secondary-button" type="button" hidden>다시 불러오기</button>
+    <noscript><p>그래프와 표를 보려면 JavaScript를 켜 주세요. <a href="data/oecd_health_resources.csv" download>원자료 CSV</a></p></noscript>
+
+    <div id="dashboard" hidden>
+      <section id="comparison" class="section" aria-labelledby="comparison-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="comparison-title">지표별 국가 비교</h2>
+            <p>막대는 관측값, 점선은 지표별 OECD 평균입니다.</p>
+          </div>
+          <label class="focus-control" for="focus-country">
+            강조 국가
+            <select id="focus-country"></select>
+          </label>
+        </div>
+        <div id="charts" class="chart-grid"></div>
+      </section>
+
+      <section id="data" class="section" aria-labelledby="data-title">
+        <div class="section-heading">
+          <div><h2 id="data-title">국가별 데이터</h2></div>
+          <a class="secondary-button" href="data/oecd_health_resources.csv" download>CSV 다운로드</a>
+        </div>
+        <div class="table-card">
+          <div class="table-toolbar">
+            <div class="view-control" role="group" aria-label="표에 표시할 값">
+              <button type="button" data-mode="values" aria-pressed="true">관측값과 시기</button>
+              <button type="button" data-mode="difference" aria-pressed="false">OECD 평균과의 차이</button>
+            </div>
+            <p id="table-note" aria-live="polite"></p>
+          </div>
+          <div class="table-scroll" role="region" aria-label="국가별 비교표" tabindex="0">
+            <table aria-describedby="table-note">
+              <caption id="table-caption" class="sr-only"></caption>
+              <thead id="table-head"></thead>
+              <tbody id="table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section id="sources" class="section references" aria-labelledby="sources-title">
+      <div>
+        <h2 id="sources-title">출처</h2>
+        <p><a href="https://doi.org/10.1787/8f9e3f98-en">OECD Health at a Glance 2025</a></p>
+        <ul class="source-links">
+          <li><a href="https://stat.link/fr3n8d">활동 간호사</a></li>
+          <li><a href="https://stat.link/mzifb7">활동 의사</a></li>
+          <li><a href="https://stat.link/9zdx04">병상</a></li>
+          <li><a href="https://stat.link/rqt74h">의사 진료</a></li>
+        </ul>
+        <p><a href="https://github.com/HSC-Class01/LYA_Comparative-Analysis-of-Nursing-Workforce-and-Healthcare-Resources-by-Country-/blob/main/reports/healthcare_resources_visual_report.md">이윤아의 비교 분석 보고서</a></p>
+      </div>
+      <div class="reading-notes">
+        <h2>자료를 읽을 때</h2>
+        <ul>
+          <li>일본의 간호사와 진료에 표기된 2021–2022년은 OECD 도표가 제시한 대체 관측 범위입니다.</li>
+          <li>일본의 의사 진료에는 비대면 진료가 포함됩니다. 독일은 동일 진료 건의 3개월 내 첫 접촉을 집계합니다.</li>
+          <li>OECD 평균에 포함된 국가는 간호사와 의사 각각 37개국, 병상 38개국, 진료 31개국입니다.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <template id="chart-template">
+    <figure class="chart-card">
+      <figcaption>
+        <h3></h3>
+        <p class="chart-unit"></p>
+      </figcaption>
+      <div class="plot">
+        <div class="plot-guides" aria-hidden="true"></div>
+        <div class="plot-rows"></div>
+        <div class="plot-axis" aria-hidden="true"></div>
+      </div>
+    </figure>
+  </template>
+</body>
+</html>
